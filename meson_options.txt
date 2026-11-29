@@ -10,6 +10,10 @@ option('with_tests', type : 'boolean',
        value : false,
        description: 'Builds and runs tests',
       )
+option('global_allocator', type : 'boolean',
+       value : true,
+       description: 'Install mimalloc as the allocator of the C library',
+      )
 option('cargo_features', type : 'string',
        value : '',
        description: 'Comma-separated cargo features forwarded to cargo rustc',

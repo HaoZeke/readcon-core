@@ -81,6 +81,18 @@ _src_rs = run_command(
     check: true,
 ).stdout().strip().split('\n')
 
+# The C library is a stand-alone artefact, so it carries its allocator. A
+# Rust crate that links readcon-core as a dependency does not go through
+# here and gets none.
+_cargo_features = get_option('cargo_features')
+if get_option('global_allocator')
+    if _cargo_features == ''
+        _cargo_features = 'global-allocator'
+    else
+        _cargo_features = 'global-allocator,' + _cargo_features
+    endif
+endif
+
 readcon_cargo = custom_target(
     'readcon-cargo',
     input: files('Cargo.toml', 'src/lib.rs'),
@@ -97,7 +109,7 @@ readcon_cargo = custom_target(
         _cargo_static,
         '@OUTPUT0@',
         '@OUTPUT1@',
-        get_option('cargo_features'),
+        _cargo_features,
     ],
     build_by_default: true,
     install: true,

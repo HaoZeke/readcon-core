@@ -47,6 +47,12 @@ jobs:
       - name: Run Rust tests
         run: cargo test
 
+      # The default build installs no allocator, and `consumer_allocator`
+      # above links with one of its own. This is the other build: the one
+      # the shipped artefacts use.
+      - name: Shipped allocator
+        run: cargo test --features global-allocator --lib allocator_link
+
       - name: Surface grammar (PEG companion)
         # grammar is optional (not on hot path); still gate PR lockstep with prose/spec.
         run: cargo test --features grammar --lib grammar

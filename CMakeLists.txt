@@ -53,6 +53,7 @@ endif()
 option(BUILD_SHARED_LIBS "Use a shared library by default instead of a static one" ON)
 option(READCON_CORE_INSTALL_BOTH_STATIC_SHARED "Install both shared and static libraries" ON)
 set(READCON_CORE_CARGO_FEATURES "" CACHE STRING "Comma-free cargo features to enable (space-separated)")
+option(READCON_CORE_GLOBAL_ALLOCATOR "Install mimalloc as the allocator of the C library" ON)
 
 set(BIN_INSTALL_DIR "bin" CACHE PATH "Path relative to CMAKE_INSTALL_PREFIX where to install binaries/DLL")
 set(LIB_INSTALL_DIR "lib" CACHE PATH "Path relative to CMAKE_INSTALL_PREFIX where to install libraries")
@@ -145,8 +146,16 @@ endif()
 
 set(CARGO_TARGET_DIR ${CMAKE_CURRENT_BINARY_DIR}/cargo-target)
 set(CARGO_BUILD_ARG "${CARGO_BUILD_ARG};--target-dir=${CARGO_TARGET_DIR}")
-if (NOT "${READCON_CORE_CARGO_FEATURES}" STREQUAL "")
-    string(REPLACE " " "," _feats "${READCON_CORE_CARGO_FEATURES}")
+# The C library is a stand-alone artefact, so it carries its allocator. A
+# Rust crate that links readcon-core as a dependency does not go through
+# here and gets none.
+set(_feats "${READCON_CORE_CARGO_FEATURES}")
+if (READCON_CORE_GLOBAL_ALLOCATOR)
+    set(_feats "global-allocator ${_feats}")
+endif()
+string(STRIP "${_feats}" _feats)
+if (NOT "${_feats}" STREQUAL "")
+    string(REPLACE " " "," _feats "${_feats}")
     set(CARGO_BUILD_ARG "${CARGO_BUILD_ARG};--features=${_feats}")
 endif()
 

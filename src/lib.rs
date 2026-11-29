@@ -1,22 +1,31 @@
 // glibc's allocator serialises the per-frame shells of a parallel parse
 // on one arena lock. mimalloc keeps a serial read at the same speed and
 // lets those shells allocate on the thread that parses them.
+//
+// The allocator of a process belongs to the program, not to a library it
+// links: two crates that each install one do not link. So mimalloc is
+// installed only with the `global-allocator` feature, which is off by
+// default and on for the artefacts this crate ships as programs or as
+// stand-alone libraries (the Python extension, the C libraries, the
+// binary, the benches). A Rust crate that depends on readcon-core gets the
+// allocator its own program chose.
+//
 // `asan_run` is set only for `-Zsanitizer=address`. mimalloc's `mi_free`
 // ignores the size Rust passes, so that run uses the system allocator.
 // Miri cannot execute mimalloc either, so it uses the system allocator too.
 #![allow(unexpected_cfgs)]
-#[cfg(not(any(asan_run, miri)))]
+#[cfg(all(feature = "global-allocator", not(any(asan_run, miri))))]
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "global-allocator"))]
 mod allocator_link_tests {
     unsafe extern "C" {
         fn mi_usable_size(ptr: *const std::ffi::c_void) -> usize;
     }
 
-    /// Rust, C, and Python builds all link this crate, so they all use
-    /// this allocator. `mi_usable_size` is only meaningful for mimalloc.
+    /// The Python and C builds turn the feature on, so they use this
+    /// allocator. `mi_usable_size` is only meaningful for mimalloc.
     #[cfg(not(any(asan_run, miri)))]
     #[test]
     fn the_shipped_allocator_is_mimalloc() {

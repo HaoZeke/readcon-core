@@ -172,10 +172,8 @@ jobs:
                   | sh -s -- -y --profile minimal --default-toolchain stable --no-modify-path
                 export PATH="/io/src/.ci-cargo/bin:$PATH"
               fi
-              feat_args=()
-              if [ -n "${CARGO_FEATURES:-}" ]; then
-                feat_args=(--features "${CARGO_FEATURES}")
-              fi
+              # The shipped C library carries its allocator.
+              feat_args=(--features "global-allocator${CARGO_FEATURES:+,${CARGO_FEATURES}}")
               bash /io/packager/scripts/package-clib.sh /io/dist-clib \
                 --root /io/src \
                 --target "${CARGO_TARGET}" \
@@ -190,10 +188,8 @@ jobs:
           CARGO_FEATURES: ${{ matrix.features }}
         run: |
           mkdir -p dist-clib
-          feat_args=()
-          if [ -n "${CARGO_FEATURES}" ]; then
-            feat_args=(--features "${CARGO_FEATURES}")
-          fi
+          # The shipped C library carries its allocator.
+          feat_args=(--features "global-allocator${CARGO_FEATURES:+,${CARGO_FEATURES}}")
           bash packager/scripts/package-clib.sh dist-clib \
             --root src \
             --target ${{ matrix.target }} \
@@ -215,10 +211,7 @@ jobs:
           mkdir -p dist-clib-rebuild
           if [ "$RUNNER_OS" = "Windows" ]; then
             rm -rf src/target
-            feat_args=()
-            if [ -n "${CARGO_FEATURES:-}" ]; then
-              feat_args=(--features "${CARGO_FEATURES}")
-            fi
+            feat_args=(--features "global-allocator${CARGO_FEATURES:+,${CARGO_FEATURES}}")
             bash packager/scripts/package-clib.sh dist-clib-rebuild \
               --root src \
               --target "$CARGO_TARGET" \

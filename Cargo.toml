@@ -32,6 +32,14 @@ crate-type = ["lib", "cdylib", "staticlib"]
 # need TensorBlock / TensorMap export.
 default = []
 capi = []
+# Install mimalloc as the process allocator. A library must leave that
+# choice to the program that links it, so this is off by default: a Rust
+# crate that depends on readcon-core gets no allocator from it and can set
+# its own. readcon-core turns it on for the artefacts it ships itself, which
+# are programs or stand-alone libraries: the Python extension, the C dynamic
+# and static libraries built by CMake and meson, the command-line binary and
+# the benches.
+global-allocator = ["dep:mimalloc"]
 parallel = ["rayon"]
 rpc = [
   "dep:capnp",
@@ -48,7 +56,7 @@ rpc = [
 # dlpk's sys::DLManagedTensorVersioned types directly. Once dlpk
 # bumps to pyo3 0.28 (upstream), flip this to `dlpk/pyo3`.
 # Python wheels enable Rayon multi-frame parse (see iterators::read_all_frames).
-python = ["dep:pyo3", "dep:numpy", "parallel"]
+python = ["dep:pyo3", "dep:numpy", "parallel", "global-allocator"]
 zstd = ["dep:zstd"]
 # Distributed I/O over a caller-supplied communicator (rsmpi). Needs an
 # MPI implementation and libclang at build time. See src/distrib.rs.
@@ -101,7 +109,7 @@ memmap2 = "0.9"
 libc = "0.2"
 rustc-hash = "2"
 rayon = { version = "1.10", optional = true }
-mimalloc = { version = "0.1.43", features = ["extended"] }
+mimalloc = { version = "0.1.43", features = ["extended"], optional = true }
 mpi = { version = "0.8", optional = true, default-features = false }
 capnp = { version = "0.20", optional = true }
 capnp-rpc = { version = "0.20", optional = true }

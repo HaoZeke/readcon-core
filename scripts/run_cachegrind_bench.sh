@@ -5,7 +5,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 OUT_DIR="${OUT_DIR:-$ROOT/docs/source/_generated}"
 CG_DIR="${CG_DIR:-$ROOT/target/cachegrind}"
-FEATURES="${CACHEGRIND_FEATURES:-chemfiles}"
+# The harness is a program: it keeps the allocator the recorded counts were taken with.
+FEATURES="${CACHEGRIND_FEATURES:-chemfiles,global-allocator}"
 mkdir -p "$OUT_DIR" "$CG_DIR"
 
 echo "Building release harness (features=${FEATURES})..."
