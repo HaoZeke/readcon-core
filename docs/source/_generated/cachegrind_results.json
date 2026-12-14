@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-07T15:16:07Z",
-  "git_sha": "568139f",
+  "generated_at": "2026-12-14T20:51:07Z",
+  "git_sha": "b720f0f",
   "features": "chemfiles-from-sources",
   "tool": "cachegrind",
   "metric": "I_refs",
   "scenarios": {
-    "parse_multi_2x4": 6746392,
-    "forward_multi_2x4": 5332671,
-    "convel_multi": 7776141,
-    "parse_100_frames": 22091906,
-    "forward_100_frames": 6490921,
-    "parse_cuh2_218": 10158206,
-    "float_fast_float2": 31703825,
-    "float_std_parse": 31164920,
-    "write_100_frames": 20599883,
-    "chemfiles_xyz_path": 7597765,
-    "chemfiles_xyz_memory": 7393121,
-    "chemfiles_select_name_O": 6455748
+    "parse_multi_2x4": 6746415,
+    "forward_multi_2x4": 5332694,
+    "convel_multi": 7776164,
+    "parse_100_frames": 22091929,
+    "forward_100_frames": 6490944,
+    "parse_cuh2_218": 10158229,
+    "float_fast_float2": 31703848,
+    "float_std_parse": 31164943,
+    "write_100_frames": 20599906,
+    "chemfiles_xyz_path": 7599011,
+    "chemfiles_xyz_memory": 7394067,
+    "chemfiles_select_name_O": 6455818
   }
 }
